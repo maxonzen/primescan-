@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>О проекте и конфиденциальность — PRIME SCAN</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .info-section h2 {
+      font-size: 1.15rem;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .info-section p {
+      color: #dbe8f8;
+      font-size: 0.93rem;
+      margin-bottom: 10px;
+    }
+    .info-list {
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 0.91rem;
+    }
+    .info-list li {
+      margin-bottom: 7px;
+    }
+    .faq-item {
+      border-top: 1px solid var(--card-border);
+      padding-top: 12px;
+      margin-top: 12px;
+    }
+    .faq-item:first-of-type {
+      border-top: none;
+      padding-top: 0;
+      margin-top: 0;
+    }
+    .faq-q {
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 4px;
+      font-size: 0.95rem;
+    }
+    .faq-a {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="nav-container">
+    <a href="index.html" class="logo">PRIME SCAN</a>
+    <nav>
+      <a href="index.html">AI Сканер</a>
+      <a href="kbzhu.html">Калькулятор КБЖУ</a>
+      <a href="guides.html">База прокачки</a>
+      <a href="about.html" class="active">О проекте</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>О проекте PRIME SCAN</h1>
+    <p>Как работает алгоритм оценки пропорций, почему ваши фото в безопасности и правила пользования платформой.</p>
+  </section>
+
+  <div class="ad-slot">Рекламный блок РСЯ №1 (верхний баннер)</div>
+
+  <div class="card info-section">
+    <h2>1. Как работает AI Сканер</h2>
+    <p>PRIME SCAN использует открытую библиотеку компьютерного зрения MediaPipe Face Mesh для построения координатной сетки по 468 контрольным точкам лица.</p>
+    <ul class="info-list">
+      <li><strong>Анализ геометрии:</strong> скрипт рассчитывает соотношение высоты и ширины лица, симметрию левой и правой половин, контур нижней челюсти и посадку глаз.</li>
+      <li><strong>Развлекательный формат:</strong> итоговый тир (от Sub3 до True Adam) и процентные шкалы носят игровой и мотивационный характер — они зависят от ракурса, фокусного расстояния камеры и освещения.</li>
+    </ul>
+  </div>
+
+  <div class="card info-section">
+    <h2>2. Политика конфиденциальности и защита фото</h2>
+    <p>Мы придаем максимальное значение приватности пользователей:</p>
+    <ul class="info-list">
+      <li><strong>Без загрузки на сервер:</strong> обработка изображения происходит локально в оперативной памяти вашего браузера (на смартфоне или ПК).</li>
+      <li><strong>Нулевое хранение:</strong> фотографии не передаются на сторонние серверы, не сохраняются в базах данных и мгновенно удаляются из памяти при закрытии или обновлении вкладки.</li>
+      <li><strong>Локальные настройки:</strong> в памяти браузера (localStorage) сохраняются только отметки из вашего чек-листа привычек на странице «База прокачки».</li>
+    </ul>
+  </div>
+
+  <div class="card info-section">
+    <h2>3. Правила использования и отказ от ответственности</h2>
+    <ul class="info-list">
+      <li>Пользователи обязуются загружать только собственные фотографии либо изображения с согласия изображенного на них человека.</li>
+      <li>Запрещено использовать результаты работы сервиса для травли, оскорблений или унижения достоинства других людей.</li>
+      <li>Калькулятор КБЖУ и материалы в разделе «База прокачки» носят справочно-информационный характер и не являются медицинской рекомендацией.</li>
+    </ul>
+  </div>
+
+  <div class="card info-section">
+    <h2>4. Частые вопросы (FAQ)</h2>
+
+    <div class="faq-item">
+      <div class="faq-q">Почему на двух разных фото у меня разный балл?</div>
+      <div class="faq-a">Широкоугольная фронтальная камера с близкого расстояния визуально искажает пропорции лица, а свет сбоку нарушает симметрию теней. Для более точного замера держите камеру на уровне глаз на расстоянии вытянутой руки при ровном дневном свете.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q">Можно ли реально поднять свой результат?</div>
+      <div class="faq-a">Да: контроль осанки, снижение утренней отечности, чистая кожа, подходящая стрижка и нормализация процента жира через КБЖУ заметно меняют визуальное восприятие черт лица.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q">Связь с администрацией проекта</div>
+      <div class="faq-a">По вопросам сотрудничества, предложений и обратной связи: <strong>admin@primescan-project.ru</strong> (замените на ваш рабочий email или Telegram перед публикацией).</div>
+    </div>
+  </div>
+
+  <a href="index.html" class="btn btn-primary">Вернуться на главную →</a>
+</main>
+
+<footer>
+  PRIME SCAN © 2026 — Платформа анализа пропорций, стиля и фитнеса
+</footer>
+
+</body>
+</html>

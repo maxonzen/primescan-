@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>База прокачки — PRIME SCAN</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      background: #0c1017;
+      border: 1px solid var(--card-border);
+      color: var(--muted);
+      padding: 9px 14px;
+      border-radius: 99px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .tab-btn.active, .tab-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(0, 212, 255, 0.08);
+    }
+    .guide-card h3 {
+      font-size: 1.15rem;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .guide-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #030811;
+      background: var(--accent);
+      padding: 3px 10px;
+      border-radius: 99px;
+      margin-bottom: 10px;
+    }
+    .guide-card p {
+      color: #dbe8f8;
+      font-size: 0.93rem;
+      margin-bottom: 10px;
+    }
+    .guide-steps {
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .guide-steps li {
+      margin-bottom: 6px;
+    }
+    .checklist-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      background: #080b10;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .checklist-item:hover {
+      border-color: var(--accent);
+    }
+    .checklist-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .checklist-item.done span {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="nav-container">
+    <a href="index.html" class="logo">PRIME SCAN</a>
+    <nav>
+      <a href="index.html">AI Сканер</a>
+      <a href="kbzhu.html">Калькулятор КБЖУ</a>
+      <a href="guides.html" class="active">База прокачки</a>
+      <a href="about.html">О проекте</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>База безопасной прокачки</h1>
+    <p>Проверенные привычки без вреда для здоровья: осанка, уход за кожей, снятие утренних отеков и подбор стиля.</p>
+  </section>
+
+  <div class="ad-slot">Рекламный блок РСЯ №1 (верхний баннер)</div>
+
+  <!-- Ежедневный трекер привычек -->
+  <div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+      <h2 style="font-size: 1.15rem;">⚡ Чек-лист дня</h2>
+      <span id="progressBadge" style="color: var(--accent); font-weight: 700; font-size: 0.9rem;">0 / 5</span>
+    </div>
+
+    <label class="checklist-item">
+      <input type="checkbox" class="habit-cb" data-id="h1">
+      <span>Утреннее умывание прохладной водой и легкий лимфодренаж</span>
+    </label>
+    <label class="checklist-item">
+      <input type="checkbox" class="habit-cb" data-id="h2">
+      <span>Контроль осанки и положения головы (без «компьютерной шеи»)</span>
+    </label>
+    <label class="checklist-item">
+      <input type="checkbox" class="habit-cb" data-id="h3">
+      <span>Базовый уход за кожей: очищение + увлажняющий крем</span>
+    </label>
+    <label class="checklist-item">
+      <input type="checkbox" class="habit-cb" data-id="h4">
+      <span>Достаточно чистой воды и норма белка по КБЖУ</span>
+    </label>
+    <label class="checklist-item">
+      <input type="checkbox" class="habit-cb" data-id="h5">
+      <span>Сон не менее 7,5–8 часов без залипания в экран перед сном</span>
+    </label>
+  </div>
+
+  <!-- Фильтр гайдов -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="filterGuides('all', this)">Все гайды</button>
+    <button class="tab-btn" onclick="filterGuides('posture', this)">Осанка и лицо</button>
+    <button class="tab-btn" onclick="filterGuides('skin', this)">Кожа и отеки</button>
+    <button class="tab-btn" onclick="filterGuides('style', this)">Стиль и фото</button>
+  </div>
+
+  <!-- Карточки гайдов -->
+  <div class="card guide-card" data-cat="posture">
+    <span class="guide-tag">Осанка и челюсть</span>
+    <h3>1. Осанка шеи и естественное положение языка</h3>
+    <p>Выдвинутая вперед голова визуально «прячет» линию подбородка и добавляет второй подбородок даже при нормальном весе.</p>
+    <ul class="guide-steps">
+      <li><strong>Вытяжение макушки:</strong> представь, что тебя мягко тянут за макушку вверх, а плечи опущены и отведены назад.</li>
+      <li><strong>Положение языка (мьюинг):</strong> в покое язык мягко прилегает к верхнему нёбу без сильного давления на зубы, губы сомкнуты, дыхание носовое.</li>
+      <li><strong>Разминка шеи:</strong> плавные повороты и легкие наклоны головы каждые 1–2 часа работы за компьютером или телефоном.</li>
+    </ul>
+  </div>
+
+  <div class="card guide-card" data-cat="skin">
+    <span class="guide-tag">Снятие отеков</span>
+    <h3>2. Как убрать утреннюю отечность лица</h3>
+    <p>Отеки скрывают скулы и линию челюсти сильнее всего. В 80% случаев они связаны с режимом питания и сна.</p>
+    <ul class="guide-steps">
+      <li><strong>Меньше соли и сахара вечером:</strong> соленые снеки, фастфуд и сладкие напитки на ночь задерживают воду в тканях лица.</li>
+      <li><strong>Прохладное умывание:</strong> утром умойся прохладной водой и сделай легкие поглаживающие движения от центра лица к ушам и вниз по боковой поверхности шеи (без сильного нажатия).</li>
+      <li><strong>Высота подушки:</strong> сон лицом в подушку провоцирует утренние заломы и асимметричный отек.</li>
+    </ul>
+  </div>
+
+  <div class="ad-slot">Рекламный блок РСЯ №2 (в середине ленты гайдов)</div>
+
+  <div class="card guide-card" data-cat="skin">
+    <span class="guide-tag">Уход за кожей</span>
+    <h3>3. Базовый уход за кожей из 3 шагов</h3>
+    <p>Чистая и ровная кожа мгновенно поднимает общий визуальный балл без сложных процедур.</p>
+    <ul class="guide-steps">
+      <li><strong>Шаг 1 — Мягкое очищение:</strong> гель или пенка для умывания утром и вечером (обычное кусковое мыло пересушивает кожу).</li>
+      <li><strong>Шаг 2 — Увлажнение:</strong> легкий некомедогенный крем сразу после умывания, чтобы кожа не вырабатывала лишний жир.</li>
+      <li><strong>Шаг 3 — Защита от солнца:</strong> крем с SPF днем защищает от пигментации и преждевременного старения кожи.</li>
+    </ul>
+  </div>
+
+  <div class="card guide-card" data-cat="style">
+    <span class="guide-tag">Стиль и кадр</span>
+    <h3>4. Стрижка, брови и правильный свет на фото</h3>
+    <p>Даже идеальные пропорции можно испортить неудачным ракурсом или неправильно подобранной прической.</p>
+    <ul class="guide-steps">
+      <li><strong>Стрижка по форме лица:</strong> для круглого лица подходят объем сверху и более короткие виски; для вытянутого — текстурная челка и объем по бокам.</li>
+      <li><strong>Опрятные брови:</strong> достаточно убрать лишние волоски на переносице, сохраняя естественную густую форму.</li>
+      <li><strong>Свет на селфи:</strong> держи камеру на уровне глаз и встань лицом к окну или мягкому источнику света — жесткий свет строго снизу искажает черты лица.</li>
+    </ul>
+  </div>
+
+  <div class="card" style="text-align: center;">
+    <h3 style="margin-bottom: 8px;">Готов проверить свой прогресс?</h3>
+    <p style="color: var(--muted); font-size: 0.9rem; margin-bottom: 14px;">Сделай фото при ровном дневном свете и протестируй результат в нейро-сканере.</p>
+    <a href="index.html" class="btn btn-primary">Вернуться в AI Сканер лица →</a>
+  </div>
+
+  <p class="disclaimer">
+    Дисклеймер: материалы носят информационно-ознакомительный характер. Избегайте любых травмоопасных практик и при появлении боли или проблем с кожей обращайтесь к профильному врачу.
+  </p>
+</main>
+
+<footer>
+  PRIME SCAN © 2026 — Платформа анализа пропорций, стиля и фитнеса
+</footer>
+
+<script>
+  // Фильтрация карточек по категориям
+  function filterGuides(category, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    document.querySelectorAll('.guide-card').forEach(card => {
+      if (category === 'all' || card.dataset.cat === category) {
+        card.style.display = 'block';
+      } else {
+        card.style.display = 'none';
+      }
+    });
+  }
+
+  // Сохранение чек-листа в браузере
+  const checkboxes = document.querySelectorAll('.habit-cb');
+  const progressBadge = document.getElementById('progressBadge');
+
+  function updateChecklistUI() {
+    let checkedCount = 0;
+    checkboxes.forEach(cb => {
+      const parent = cb.closest('.checklist-item');
+      if (cb.checked) {
+        parent.classList.add('done');
+        checkedCount++;
+      } else {
+        parent.classList.remove('done');
+      }
+      localStorage.setItem('primescan_' + cb.dataset.id, cb.checked ? '1' : '0');
+    });
+    progressBadge.textContent = `${checkedCount} / ${checkboxes.length}`;
+  }
+
+  checkboxes.forEach(cb => {
+    if (localStorage.getItem('primescan_' + cb.dataset.id) === '1') {
+      cb.checked = true;
+    }
+    cb.addEventListener('change', updateChecklistUI);
+  });
+
+  updateChecklistUI();
+</script>
+
+</body>
+</html>

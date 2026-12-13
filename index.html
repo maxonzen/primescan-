@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PRIME SCAN — AI Сканер пропорций и потенциала внешности</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://jsdelivr.net" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header>
+  <div class="nav-container">
+    <a href="index.html" class="logo">PRIME SCAN</a>
+    <nav>
+      <a href="index.html" class="active">AI Сканер</a>
+      <a href="kbzhu.html">Калькулятор КБЖУ</a>
+      <a href="guides.html">База прокачки</a>
+      <a href="about.html">О проекте</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>AI Сканер потенциала лица</h1>
+    <p>Загрузи селфи строго анфас при ровном свете — нейросеть построит 3D-сетку по 468 точкам, оценит симметрию и определит твой тир.</p>
+  </section>
+
+  <div class="ad-slot">Рекламный блок РСЯ №1 (верхний баннер)</div>
+
+  <div class="card">
+    <input type="file" id="photoInput" accept="image/*" hidden>
+
+    <div class="upload-box" id="uploadBox" onclick="document.getElementById('photoInput').click()">
+      <div style="font-size: 2.3rem; margin-bottom: 8px;">💠</div>
+      <div style="font-weight: 700; font-size: 1.05rem;">Загрузить селфи для нейро-анализа</div>
+      <div style="color: var(--muted); font-size: 0.85rem; margin-top: 4px;">Поддерживаются JPG, PNG, WEBP</div>
+      <div class="privacy-badge">🔒 Обработка в браузере — фото никуда не отправляются</div>
+    </div>
+
+    <div class="preview-wrap" id="previewWrap">
+      <img id="previewImg" src="" alt="Фото для анализа" crossorigin="anonymous">
+      <canvas id="meshCanvas"></canvas>
+      <div class="scan-line" id="scanLine"></div>
+    </div>
+
+    <div class="error-msg" id="errorMsg"></div>
+
+    <button class="btn btn-primary" id="scanBtn" style="display: none;" onclick="runRealFaceScan()">Запустить 3D-сканирование лица</button>
+    <button class="btn btn-secondary" id="changeBtn" style="display: none;" onclick="document.getElementById('photoInput').click()">Выбрать другое фото</button>
+  </div>
+
+  <div class="card result-box" id="resultBox">
+    <div class="rank-header">
+      <div class="rank-label">Вердикт нейро-алгоритма</div>
+      <div class="rank-title" id="rankTitle">HTN — Высокий тир</div>
+      <div id="rankSub" style="color: var(--muted); font-size: 0.94rem;">Индекс геометрии лица: 81 / 100</div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-top"><span>Линия челюсти и угол гониона</span><span id="jawVal">0%</span></div>
+      <div class="bar-bg"><div class="bar-fill" id="jawBar" style="width: 0%"></div></div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-top"><span>Билатеральная симметрия</span><span id="symVal">0%</span></div>
+      <div class="bar-bg"><div class="bar-fill" id="symBar" style="width: 0%"></div></div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-top"><span>Посадка глаз и кантальный наклон</span><span id="eyeVal">0%</span></div>
+      <div class="bar-bg"><div class="bar-fill" id="eyeBar" style="width: 0%"></div></div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-top"><span>Пропорции золотого сечения</span><span id="goldVal">0%</span></div>
+      <div class="bar-bg"><div class="bar-fill" id="goldBar" style="width: 0%"></div></div>
+    </div>
+
+    <div class="advice-box" id="adviceText"></div>
+
+    <button class="btn btn-secondary" id="shareBtn" onclick="copyResult()" style="margin-top: 14px;">📋 Скопировать результат для друзей</button>
+
+    <div class="ad-slot">Рекламный блок РСЯ №2 (после выдачи результата)</div>
+
+    <a href="guides.html" class="btn btn-primary">Открыть план прокачки внешности →</a>
+    <a href="kbzhu.html" class="btn btn-secondary">Рассчитать КБЖУ для рельефа скул</a>
+  </div>
+
+  <p class="disclaimer">
+    Дисклеймер: сервис носит исключительно развлекательный и ознакомительный характер. Оценка строится на математическом расчете координат точек лица в браузере и не является объективным или медицинским критерием привлекательности. Загружайте только собственные фотографии.
+  </p>
+</main>
+
+<footer>
+  PRIME SCAN © 2026 — Платформа анализа пропорций, стиля и фитнеса
+</footer>
+<script>
+  const photoInput = document.getElementById('photoInput');
+  const uploadBox = document.getElementById('uploadBox');
+  const previewWrap = document.getElementById('previewWrap');
+  const previewImg = document.getElementById('previewImg');
+  const meshCanvas = document.getElementById('meshCanvas');
+  const ctx = meshCanvas.getContext('2d');
+  const scanBtn = document.getElementById('scanBtn');
+  const changeBtn = document.getElementById('changeBtn');
+  const scanLine = document.getElementById('scanLine');
+  const resultBox = document.getElementById('resultBox');
+  const errorMsg = document.getElementById('errorMsg');
+
+  let currentSummaryText = "";
+  let faceMeshModel = null;
+
+  const ranks = [
+    {
+      min: 0, max: 48,
+      title: "Sub3 — Стартовая база",
+      advice: "Точка роста: алгоритм видит большой запас для апгрейда. Сфокусируйся на базе — наладь режим сна, убери утренние отеки (меньше сахара и соли перед сном), выпрями осанку и подбери стрижку под форму лица. Это даст самый быстрый скачок."
+    },
+    {
+      min: 49, max: 61,
+      title: "LTN — Уверенный старт",
+      advice: "Точка роста: хорошие природные задатки, но не хватает четкости линий. Подключи базовый уход за кожей, следи за правильным положением языка (мьюинг) и скорректируй КБЖУ, чтобы подчеркнуть скулы."
+    },
+    {
+      min: 62, max: 74,
+      title: "MTN — Крепкий середняк",
+      advice: "Точка роста: сбалансированная геометрия лица! Чтобы шагнуть в высшую лигу, добавь силовые тренировки для шеи и спины, оформи брови и используй верхний свет на фото."
+    },
+    {
+      min: 75, max: 85,
+      title: "HTN — Высокий тир",
+      advice: "Точка роста: выразительные черты лица и отличная симметрия. Осталось отшлифовать детали образа — чистая кожа, опрятная прическа и уверенная подача в кадре."
+    },
+    {
+      min: 86, max: 93,
+      title: "Chadlite — Сигма-вайб",
+      advice: "Точка роста: топовые пропорции золотого сечения и четкий контур челюсти. Просто поддерживай форму, режим питания и уход — ты уже в элите."
+    },
+    {
+      min: 94, max: 100,
+      title: "True Adam — Легенда 10/10",
+      advice: "Вердикт нейросети: близкий к эталону баланс симметрии и пропорций. Уровень Гигачада достигнут!"
+    }
+  ];
+
+  async function initFaceMesh() {
+    if (faceMeshModel) return;
+    faceMeshModel = new FaceMesh({
+      locateFile: (file) => `https://jsdelivr.net{file}`
+    });
+    faceMeshModel.setOptions({
+      maxNumFaces: 1,
+      refineLandmarks: true,
+      minDetectionConfidence: 0.5,
+      minTrackingConfidence: 0.5
+    });
+    faceMeshModel.onResults(onFaceResults);
+  }
+
+  photoInput.addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(event) {
+      previewImg.src = event.target.result;
+      previewImg.onload = () => {
+        ctx.clearRect(0, 0, meshCanvas.width, meshCanvas.height);
+        uploadBox.style.display = 'none';
+        previewWrap.style.display = 'block';
+        scanBtn.style.display = 'block';
+        changeBtn.style.display = 'block';
+        resultBox.style.display = 'none';
+        errorMsg.style.display = 'none';
+      };
+    };
+    reader.readAsDataURL(file);
+  });
+
+  async function runRealFaceScan() {
+    scanBtn.disabled = true;
+    scanBtn.textContent = 'Загрузка нейросети и поиск точек...';
+    scanLine.style.display = 'block';
+    resultBox.style.display = 'none';
+    errorMsg.style.display = 'none';
+
+    try {
+      await initFaceMesh();
+      await faceMeshModel.send({ image: previewImg });
+    } catch (err) {
+      scanLine.style.display = 'none';
+      scanBtn.disabled = false;
+      scanBtn.textContent = 'Запустить 3D-сканирование лица';
+      showError('Не удалось загрузить нейросеть. Проверьте подключение к интернету и попробуйте снова.');
+    }
+  }
+
+  function onFaceResults(results) {
+    setTimeout(() => {
+      scanLine.style.display = 'none';
+      scanBtn.disabled = false;
+      scanBtn.textContent = 'Просканировать заново';
+
+      if (!results.multiFaceLandmarks || results.multiFaceLandmarks.length === 0) {
+        ctx.clearRect(0, 0, meshCanvas.width, meshCanvas.height);
+        showError('Лицо не распознано! Загрузите четкое селфи анфас при хорошем освещении.');
+        return;
+      }
+
+      const landmarks = results.multiFaceLandmarks[0];
+      drawNeonMesh(landmarks);
+      calculateRealScores(landmarks);
+    }, 1200);
+  }
+
+  function drawNeonMesh(landmarks) {
+    meshCanvas.width = previewImg.naturalWidth;
+    meshCanvas.height = previewImg.naturalHeight;
+    ctx.clearRect(0, 0, meshCanvas.width, meshCanvas.height);
+
+    const w = meshCanvas.width;
+    const h = meshCanvas.height;
+
+    const jawIndices =;
+    ctx.strokeStyle = 'rgba(0, 212, 255, 0.85)';
+    ctx.lineWidth = Math.max(2, w / 250);
+    ctx.beginPath();
+    jawIndices.forEach((idx, i) => {
+      const pt = landmarks[idx];
+      if (i === 0) ctx.moveTo(pt.x * w, pt.y * h);
+      else ctx.lineTo(pt.x * w, pt.y * h);
+    });
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(0, 212, 255, 0.45)';
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    ctx.moveTo(landmarks[10].x * w, landmarks[10].y * h);
+    ctx.lineTo(landmarks[152].x * w, landmarks[152].y * h);
+    ctx.moveTo(landmarks[234].x * w, landmarks[234].y * h);
+    ctx.lineTo(landmarks[454].x * w, landmarks[454].y * h);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = '#00d4ff';
+    const dotSize = Math.max(1.5, w / 320);
+    for (let i = 0; i < landmarks.length; i += 2) {
+      const pt = landmarks[i];
+      ctx.beginPath();
+      ctx.arc(pt.x * w, pt.y * h, dotSize, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function calculateRealScores(lm) {
+    const dist = (a, b) => Math.hypot(lm[a].x - lm[b].x, lm[a].y - lm[b].y);
+
+    const leftCheek = dist(168, 234);
+    const rightCheek = dist(168, 454);
+    const symRatio = Math.min(leftCheek, rightCheek) / Math.max(leftCheek, rightCheek);
+    const symScore = Math.min(98, Math.max(52, Math.round(symRatio * 100)));
+
+    const faceHeight = dist(10, 152);
+    const faceWidth = dist(234, 454);
+    const whRatio = faceHeight / faceWidth;
+    const diffGold = Math.abs(whRatio - 1.42);
+    const goldScore = Math.min(98, Math.max(48, Math.round(96 - diffGold * 95)));
+
+    const jawWidth = dist(172, 397);
+    const jawRatio = jawWidth / faceWidth;
+    const jawScore = Math.min(98, Math.max(46, Math.round(95 - Math.abs(jawRatio - 0.78) * 140)));
+
+    const interEye = dist(133, 362);
+    const eyeRatio = interEye / faceWidth;
+    const eyeScore = Math.min(98, Math.max(50, Math.round(96 - Math.abs(eyeRatio - 0.24) * 180)));
+
+    const totalScore = Math.round((symScore + goldScore + jawScore + eyeScore) / 4);
+    const matchedRank = ranks.find(r => totalScore >= r.min && totalScore <= r.max) || ranks[2];
+
+    document.getElementById('rankTitle').textContent = matchedRank.title;
+    document.getElementById('rankSub').textContent = `Индекс геометрии лица: ${totalScore} / 100`;
+    document.getElementById('adviceText').textContent = matchedRank.advice;
+
+    document.getElementById('jawVal').textContent = jawScore + '%';
+    document.getElementById('symVal').textContent = symScore + '%';
+    document.getElementById('eyeVal').textContent = eyeScore + '%';
+    document.getElementById('goldVal').textContent = goldScore + '%';
+
+    currentSummaryText = `Мой результат в PRIME SCAN: ${matchedRank.title} (${totalScore}/100) 💠\nЧелюсть: ${jawScore}% | Симметрия: ${symScore}% | Взгляд: ${eyeScore}%\nПроверь свой тир!`;
+
+    resultBox.style.display = 'block';
+    setTimeout(() => {
+      document.getElementById('jawBar').style.width = jawScore + '%';
+      document.getElementById('symBar').style.width = symScore + '%';
+      document.getElementById('eyeBar').style.width = eyeScore + '%';
+      document.getElementById('goldBar').style.width = goldScore + '%';
+    }, 100);
+
+    resultBox.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function showError(text) {
+    errorMsg.textContent = text;
+    errorMsg.style.display = 'block';
+  }
+
+  function copyResult() {
+    navigator.clipboard.writeText(currentSummaryText).then(() => {
+      const btn = document.getElementById('shareBtn');
+      btn.textContent = '✅ Скопировано! Отправь друзьям';
+      setTimeout(() => {
+        btn.textContent = '📋 Скопировать результат для друзей';
+      }, 2500);
+    });
+  }
+</script>
+
+</body>
+</html>
